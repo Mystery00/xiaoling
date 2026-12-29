@@ -1,0 +1,19 @@
+{
+  "configs": [{
+    "title": "小零 · 零点调频",
+    "config": "config.json",
+    "preferences": [{
+      "type": "button",
+      "title": "切换背景模式",
+      "summary": "点击可在原画、柔和、纯色之间切换。曲目较多时，建议使用柔和模式。",
+      "arrow_type": "none",
+      "on_click": "vip.mystery0.spw.xiaoling.XiaolingPlugin.switchArtwork"
+    }, {
+      "type": "button",
+      "title": "兼容性自检",
+      "summary": "查看本次启用后各项的匹配、注册和实际命中情况，定位升级后需要适配的功能。",
+      "arrow_type": "none",
+      "on_click": "vip.mystery0.spw.xiaoling.XiaolingPlugin.showStatus"
+    }]
+  }]
+}

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>小零 · 见信 — Telegram 主题</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4f7f4;--ink:#173538;--soft:#526e70;--stroke:#d9e3df;--action:#0a6b61;--card:#fffefa;--rail:#e4ede8}
+body{margin:0;background-color:var(--paper);background-image:radial-gradient(ellipse at 15% 0%,#c8ede368,transparent 52%),radial-gradient(ellipse at 100% 90%,#ffdca630,transparent 55%);font:15px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh}
+body[data-mode=dark]{color-scheme:dark;--paper:#0e1b2b;--ink:#effcf9;--soft:#a8bdc8;--stroke:#344759;--action:#93edce;--card:#1a2d40;--rail:#23394b;background-image:radial-gradient(ellipse at 80% 0%,#27466860,transparent 68%)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2vw,32px);font-weight:700;letter-spacing:.07em;line-height:1.3}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{background:transparent;border:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #e49d44;outline-offset:4px}
+svg{width:1.36em;height:1.36em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.flex,.head,.tools,.switch,.switch button,.primary,.foot,.label,.head-icons,.profile,.entry,.editor,.legend,.status,.bar,.section-title,.links a{display:flex;align-items:center}
+main{margin:auto;width:min(91.6%,1510px);padding:clamp(24px,4.8vh,60px) 0 26px}
+.head,.foot,.bar,.status,.section-title{justify-content:space-between}
+.brand{gap:14px}.brand>svg{width:54px;height:56px;stroke:none}.brand p{letter-spacing:.045em;color:var(--soft);font-size:14px;margin-top:1px}
+.tools{gap:24px}
+.switch{gap:3px;background:var(--rail);padding:4px;border-radius:15px}
+.switch button{border-radius:11px;padding:10px 16px;font-size:14px;line-height:1.25;gap:8px;color:var(--soft);white-space:nowrap;font-weight:500;justify-content:center}
+.switch button[aria-pressed=true]{color:var(--action);background:var(--card);box-shadow:0 1px 4px #243c3814,0 0 0 1px #243c3807;font-weight:600}
+.switch button:hover,.plain:hover{color:var(--action)}
+.primary{background:var(--action);color:var(--card);padding:11px 20px;border-radius:13px;gap:9px;font-size:14px;font-weight:600}
+.primary:hover,.links a:hover{filter:brightness(1.1)}
+.heading{position:relative}
+.grid{margin-top:clamp(31px,5vh,72px);display:grid;grid-template-columns:3.48fr 1fr;gap:3.1%;align-items:start}
+.stage{container-type:inline-size;min-width:0}
+.label{font-size:14px;line-height:1.4;gap:9px;color:var(--soft);margin-bottom:15px}
+.label b{color:var(--ink);font-weight:600;font-size:15px}.label i{width:4px;height:4px;border-radius:50%;background:#93aba5;margin:0 2px}
+.surface{display:flex;background:var(--panel);color:var(--text);overflow:hidden;position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;height:60cqw;font-size:1.53cqw;line-height:1.35;box-shadow:0 22px 55px -25px #152e4152,0 3px 12px #152e410c;border-radius:1.5cqw;outline:1px solid #233c4321}
+aside{width:27.6%;flex-shrink:0;border-right:1px solid var(--line);overflow:hidden}
+.search,.chat-top{height:5.85cqw;gap:1.35cqw;padding:0 1.42cqw;flex:none}
+.search{color:var(--icon)}.search span{flex:1;background:var(--bg);color:var(--muted);font-size:.9em;padding:.82cqw 1.6cqw;border-radius:3em}
+.entry{height:6.77cqw;gap:1.11cqw;padding:0 1.15cqw}
+.entry.active{background:var(--active);color:var(--on_active)}
+.avatar{width:4.68cqw;height:4.68cqw;border-radius:50%;background:var(--avatar);flex:none;display:grid;place-items:center;color:#fff}
+.avatar svg{width:54%;height:54%;stroke-width:1.65}
+.portrait{background:var(--avatar-url) center/cover}
+.entry-info{min-width:0;flex:1;font-size:.93em}.entry-name{font-weight:600;white-space:nowrap;font-size:1.05em}
+.entry-sub,.entry-top{gap:.5cqw;display:flex;align-items:center;justify-content:space-between}
+.entry-top time{font-size:.82em;color:var(--muted)}.entry-sub{margin-top:.4cqw;color:var(--muted);font-size:.98em}
+.entry-sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry.active .entry-sub,.entry.active time{color:var(--active_muted)}
+.badge{background:var(--button);color:var(--on_button);font-weight:600;border-radius:2em;min-width:1.84cqw;line-height:1.84cqw;text-align:center;font-size:.8em}
+.conversation{display:flex;flex-direction:column;flex:1;min-width:0}
+.chat-top{display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 2px #182c4616;z-index:1}
+.profile{gap:1cqw;font-size:1.02em}.profile b{font-weight:600}.profile small{display:block;color:var(--accent);font-size:.82em;margin-top:.1em}
+.head-icons{gap:1.75cqw;color:var(--icon)}.head-icons svg{width:1.31em;height:1.31em}
+.wall{flex:1;background:var(--wall) var(--art) no-repeat center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:0 1.45cqw 1.4cqw;gap:.7cqw;position:relative;overflow:hidden}
+.date{align-self:center;position:absolute;top:1.5cqw;font-size:.8em;color:var(--on_service);background:var(--service);border-radius:2em;padding:.32em 1em;opacity:.92}
+.bubble{background:var(--incoming);color:var(--in_text);max-width:76%;align-self:flex-start;padding:.59em .78em .54em .87em;line-height:1.42;border-radius:1.02em 1.02em 1.02em .26em;box-shadow:0 1px 2px #0d283528}
+.bubble.out{background:var(--outgoing);color:var(--out_text);align-self:flex-end;border-radius:1.02em 1.02em .26em 1.02em}
+.bubble time{float:right;display:inline-flex;align-items:center;font:normal .74em/1.3 "Segoe UI",sans-serif;color:var(--in_meta);margin:.52em 0 -.15em 1em;gap:.23em}
+.bubble.out time{color:var(--out_meta)}.bubble time svg{color:var(--check);width:1.38em;height:1.4em;stroke-width:2.1}
+.editor{color:var(--icon);padding:0 1.32cqw;gap:1.5cqw;height:5.45cqw;z-index:1;box-shadow:0 -1px #1139500d}.editor span{flex:1;color:var(--muted)}.editor svg{width:1.52em;height:1.52em}
+.phone{height:208.8cqw;font-size:4.76cqw;line-height:1.34;border-radius:12.6cqw;border:1.95cqw solid #152332;outline:1px solid #657681;box-shadow:0 22px 50px -20px #10263762,0 0 0 .55cqw #80909a}
+.phone .chat-top{height:17.7cqw;padding:0 3.8cqw;gap:3.2cqw}
+.status{height:9.1cqw;font-size:.81em;font-weight:600;padding:0 6.6cqw 0 7.8cqw;position:relative;color:var(--text)}
+.status .flex{gap:1cqw}.status svg{width:1.4em;height:1.28em}.status svg:last-child{width:1.85em}
+.status:before{content:"";position:absolute;top:2.5cqw;left:calc(50% - 1.72cqw);width:3.44cqw;height:3.44cqw;border-radius:50%;background:#101820}
+.phone .profile{flex:1;gap:3.2cqw;font-size:1.12em}
+.phone .avatar{width:12cqw;height:12cqw}.phone .profile small{font-size:.75em}
+.phone .head-icons{gap:4.4cqw;color:var(--text)}
+.phone .wall{gap:2cqw;padding:0 2.75cqw 3.5cqw;background-position:50% 30%}
+.phone .date{top:4cqw;font-size:.77em}
+.phone .bubble{padding:.55em .74em .52em .83em;max-width:93%}
+.phone .bubble time{font-size:.71em;margin-left:.65em}
+.phone .editor{height:15cqw;gap:4.25cqw;padding:0 3.65cqw}
+.phone .editor svg:last-child{color:var(--button)}.home{height:6cqw;display:grid;place-items:center}.home:before{content:"";height:1.15cqw;width:30cqw;border-radius:3cqw;background:var(--text)}
+[data-amount=normal] .extra,[data-amount=none] .wall>*{display:none}
+.foot{margin-top:clamp(26px,4.5vh,46px);gap:18px;color:var(--soft);font-size:13px}
+.legend{gap:9px}.legend>svg{width:17px;height:17px}.mini{padding:3px;gap:0;border-radius:12px}.mini button{font-size:13px;padding:8px 14px;border-radius:9px}
+.dialog{color:var(--ink);width:min(520px,94vw);max-height:92dvh;border:none;border-radius:24px;padding:26px;background:var(--card);box-shadow:0 25px 110px #0b253645;line-height:1.65}
+.dialog::backdrop{background:#091d33a1;backdrop-filter:blur(6px)}
+.dialog h2{font-size:23px}.dialog .switch{margin:20px 0 16px;display:grid;grid-template-columns:1fr 1fr 1fr}
+.dialog .switch button{padding:10px 0}.plain{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--rail)}
+.dialog ol{padding-left:1.6em;margin:20px 0 8px}.dialog li{padding:3px 0}
+.links{display:grid;gap:8px}.links a{gap:12px;border:1px solid var(--stroke);padding:10px 14px;border-radius:13px;text-decoration:none;font-weight:600}.links a>svg{margin-left:auto;color:var(--action)}
+.links img{width:52px;height:52px;object-fit:cover;border-radius:9px}.links small{display:block;font-weight:400;color:var(--soft)}
+.tip{font-size:13px;color:var(--soft);border-top:1px solid var(--stroke);margin-top:16px;padding-top:15px}
+@media (min-width:1100px) and (max-height:880px){main{padding-top:25px}.grid{margin-top:24px}.foot{margin-top:25px}}
+@media (max-width:990px){.tools{gap:12px}.switch button{padding:9px 11px}.grid{gap:3%}.label i{display:none}.label{gap:5px}.label b{font-size:13px}.label{font-size:12px}.brand p{font-size:12px}.brand{gap:8px}.brand>svg{width:43px}.primary{padding:10px 12px}}
+@media (max-width:840px){.grid{grid-template-columns:1fr;margin-top:20px;gap:30px}.stage:last-child{width:min(360px,92%);margin-inline:auto}.tools{display:contents}.head{display:grid;grid-template-columns:auto auto;gap:20px}.tools .switch{order:4;grid-column:1/-1}.tools .switch button{flex:1}.primary{justify-self:end}.foot{flex-direction:column-reverse;margin-top:26px;gap:16px}.label{gap:10px;font-size:14px}.label b{font-size:15px}.label i{display:inline}.section-title{gap:12px}}
+@media(max-width:600px){.stage:last-child{order:-1;width:min(315px,86%)}.head{gap:15px}.tools .switch button{font-size:13px;gap:5px;padding:10px 2px}h1{font-size:23px}.foot .legend{font-size:12px;justify-content:center}.mini button{padding:9px 12px}main{padding:18px 0 26px}.dialog{font-size:14px;padding:20px}.label{justify-content:center}.stage:first-child .surface{font-size:2.55cqw;height:75cqw;border-radius:3cqw}.desk aside{display:none}.desk .chat-top,.desk .editor{height:10cqw;padding-inline:3cqw}.desk .extra:nth-child(-n+3){display:none}.desk .date{top:2.7cqw}.desk .wall{gap:1cqw;padding:0 2cqw 2cqw}}
+@media(max-width:365px){.switch button svg,.primary svg{display:none}}
+</style>
+</head>
+<body data-mode="split" data-amount="normal">
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14.2A9.5 9.5 0 0 1 9.8 3 9.5 9.5 0 1 0 21 14.2Z"/></symbol>
+<symbol id="split" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor"/></symbol>
+<symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3.5V21"/></symbol>
+<symbol id="mobile" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 19h4"/></symbol>
+<symbol id="get" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16.5 16.5 5 5"/></symbol>
+<symbol id="call" viewBox="0 0 24 24"><path d="M4 3h4l2 5-2.7 2.7q2.1 4.3 6 6L16 14l5 2v4q0 2-3.6 1.5C9 20.2 3 14.4 2.5 6.6Q2 3 4 3Z"/></symbol>
+<symbol id="panel" viewBox="0 0 24 24"><rect x="2.3" y="3.8" width="19.4" height="16.4" rx="2"/><path d="M15.3 4v16"/></symbol>
+<symbol id="more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11.5a7 7 0 1 0 14 0M12 19v3"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M8 14a4.8 4.8 0 0 0 8 0M9 9v.8m6-.8v.8"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="m20.6 11.4-8.7 8.7A5.9 5.9 0 0 1 3.6 12l9.6-9.1a4 4 0 0 1 5.6 5.7l-9.1 9.1a2 2 0 0 1-2.8-2.9l8.3-8.2"/></symbol>
+<symbol id="checks" viewBox="0 0 24 24"><path d="m1 12 5 5L17 6m-6 9 2 2L23 6"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M8.4 18V6l12-3v12m-12-5 12-3"/><ellipse cx="5.5" cy="18.8" rx="3" ry="2.5"/><ellipse cx="17.5" cy="15.8" rx="3" ry="2.5"/></symbol>
+<symbol id="saved" viewBox="0 0 24 24"><path d="M5.2 5q0-2 2-2h9.6q2 0 2 2v16L12 16l-6.8 5Z"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.7-10A6.2 6.2 0 0 1 18.5 10a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="cafe" viewBox="0 0 24 24"><path d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h2a3 3 0 1 1 0 6h-2M3 22h16M6 2v2m4-2v2m4-2v2"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="m3 17 5-5 4 4 5-6 4 4"/><circle cx="9" cy="8.5" r="1.4"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 12h16m-9-7-7 7 7 7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="signal" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M1 20v-4h4v4zm6 0v-8h4v8zm6 0V8h4v12zm6 0V4h4v16z"/></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19h.01" stroke-width="2.5"/></symbol>
+<symbol id="battery" viewBox="0 0 30 18"><rect x="1" y="2" width="24" height="14" rx="3"/><rect x="4" y="5" width="17" height="8" rx="1" fill="currentColor" stroke="none"/><path d="M28 7v4"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+</defs></svg>
+<main>
+ <header class="head">
+  <div class="brand flex">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="m1 23 60-15-24 48-12-21Z" fill="#6acad0"/><path d="m1 23 60-15-36 27Z" fill="#a2e5ca"/><path d="M61 8 25 35l-4 15 11-9Z" fill="#1b8074"/><path d="M61 8 30 38l7 18Z" fill="#44ac98"/><path d="m21 50 9-12 3 8Z" fill="#196a67"/><path fill="#e6a64a" d="M18 0q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/></svg>
+    <div><h1>小零 · 见信</h1><p>Telegram 主题</p></div>
+  </div>
+  <div class="tools">
+    <div class="switch" role="group" aria-label="配色">
+      <button data-mode="light"><svg><use href="#sun"/></svg>晴空来信</button>
+      <button data-mode="dark"><svg><use href="#moon"/></svg>月下回信</button>
+      <button data-mode="split"><svg><use href="#split"/></svg>日夜对照</button>
+    </div>
+    <button id="install" class="primary"><svg><use href="#get"/></svg>安装指南</button>
+  </div>
+ </header>
+ <div class="grid">
+  <section class="stage">
+   <div class="label"><svg><use href="#desktop"/></svg><b>Telegram Desktop</b><i></i><span></span></div>
+   <div class="surface desk" id="desktop-demo" role="img" aria-label="桌面端聊天模拟"></div>
+  </section>
+  <section class="stage">
+   <div class="label"><svg><use href="#mobile"/></svg><b>移动端</b><i></i><span></span></div>
+   <div class="surface phone" id="mobile-demo" role="img" aria-label="手机端聊天模拟"></div>
+  </section>
+ </div>
+ <footer class="foot">
+   <div class="legend"><svg><use href="#info"/></svg>对话均为虚构，实际布局和壁纸裁切随客户端而异。</div>
+   <div class="switch mini" role="group" aria-label="消息密度"><button data-amount="normal">日常对话</button><button data-amount="busy">多条消息</button><button data-amount="none">隐藏消息</button></div>
+ </footer>
+</main>
+<dialog class="dialog" aria-labelledby="dialog-title">
+ <div class="section-title"><h2 id="dialog-title">安装主题</h2><button class="plain" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+ <div class="switch" role="group" aria-label="安装平台" style="grid-template-columns:1.2fr 1.2fr .8fr .8fr"><button data-system="Desktop">Desktop</button><button data-system="Android">Android</button><button data-system="iOS">iOS</button><button data-system="壁纸">壁纸</button></div>
+ <div class="links"></div>
+ <ol></ol>
+ <p class="tip"></p>
+</dialog>
+<script>
+const palettes=__COLORS__;
+const names={light:"晴空来信",dark:"月下回信"};
+const $=selector=>document.querySelector(selector);
+const icon=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
+const portrait='<div class="avatar portrait"></div>';
+const descriptions={
+ light:[
+ ["我给你寄了样东西。",0,"16:50"],["猜猜看。",0,"16:50"],["一封信？",1,"16:51"],["嗯，刚从信封包里拿出来。",0,"16:52"],["这次折成了纸飞机。",0,"16:52"],
+ ["抬头。看见那架薄荷色的纸飞机了吗？",0,"16:54"],["看见了！你还在海边？",1,"16:55"],["搞定了。走吧，今天早点收工。",0,"16:56"]
+ ],
+ dark:[
+ ["今天的风有点大。",0,"21:05"],["怕纸飞机飞歪了？",1,"21:06"],["才不会。",0,"21:06"],["那你看看窗外。",1,"21:07"],["等一下，刚过大桥。",0,"21:08"],
+ ["收到我的回信了吗？",1,"21:10"],["收到了，刚好飞到窗边。",0,"21:10"],["晚安。明天见。",0,"21:11"]
+ ]
+};
+const contacts=[
+ ["","小零","","","#278979"],["saved","收藏夹","明天去海边，记得带相机。","15:32","#488bc4"],
+ ["music","零点调频","下一首，夜班列车","14:12","#8177bb",2],["cloud","海湾气象台","明天晴，微风。","13:46","#63a9b9"],
+ ["code","原点开发组","构建成功，收工！","12:28","#467572",3],["cafe","街角咖啡","今天有新烤的可颂。","10:06","#b58058"],
+ ["image","沿途风景","发来了一张照片","昨天","#619475"],["moon","月亮邮局","记得给明天的自己写封信。","周六","#666fac"]
+];
+function list(mode){
+ const last=descriptions[mode].at(-1);
+ return '<aside><div class="search flex">'+icon("menu")+'<span>搜索</span></div>'+contacts.map(([symbol,name,msg,time,color,count],i)=>
+  '<div class="entry '+(!i?'active':'')+'">'+(!i?portrait:'<div class="avatar" style="--avatar:'+color+'">'+icon(symbol)+'</div>')+
+  '<div class="entry-info"><div class="entry-top"><span class="entry-name">'+name+'</span><time>'+(time||last[2])+'</time></div><div class="entry-sub"><span>'+(msg||last[0])+'</span>'+(count?'<b class="badge">'+count+'</b>':'')+'</div></div></div>'
+ ).join("")+'</aside>'
+}
+function render(el,mode,phone){
+ for(const [key,val] of Object.entries(palettes[mode]))el.style.setProperty("--"+key,"#"+val);
+ el.style.setProperty("--art",'url("壁纸/'+names[mode]+(phone?'-竖屏':'-横屏')+'.jpg")');
+ el.parentNode.querySelector(".label span").textContent=names[mode];
+ const status=phone?'<div class="status"><b>'+(mode==="dark"?"21:11":"16:56")+'</b><div class="flex">'+icon("signal")+icon("wifi")+icon("battery")+'</div></div>':'';
+ const top='<div class="chat-top">'+(phone?icon("back"):"")+'<div class="profile">'+(phone?portrait:"")+'<div><b>小零</b><small>在线</small></div></div><div class="head-icons">'+(phone?"":icon("search"))+icon("call")+(phone?"":icon("panel"))+icon("more")+'</div></div>';
+ const messages=descriptions[mode].map(([msg,out,when],i)=>'<div class="bubble '+(i<5?'extra ':'')+(out?'out':'')+'">'+msg+'<time>'+when+(out?icon("checks"):"")+'</time></div>').join("");
+ const compose='<div class="editor">'+icon(phone?"smile":"clip")+'<span>输入消息…</span>'+icon(phone?"clip":"smile")+icon("mic")+'</div>';
+ el.innerHTML=(phone?"":list(mode))+'<div class="conversation">'+status+top+'<div class="wall"><div class="date">今天</div>'+messages+'</div>'+compose+(phone?'<div class="home"></div>':'')+'</div>';
+}
+const instructions={
+ Desktop:[["在桌面客户端打开「设置 → 外观 → 对话壁纸 → 文件选择」。部分版本把入口放在「聊天设置」。","选中 Desktop 文件夹里的主题，倒计时内点「确定」或「保留更改」。"],"桌面版使用横屏原画。窗口过窄时，可通过同一入口选用竖屏壁纸。恢复时在外观页选择原来的主题。"],
+ Android:[["把 .attheme 文件作为文件发到自己的「收藏夹」（Saved Messages）。只发送选中的主题文件。","点开附件预览，选择「应用」。竖屏壁纸已内嵌。"],"收藏夹属于 Telegram 云端。若不想上传，可以单独将竖屏壁纸存到手机，在聊天背景中选择。已有的单聊壁纸可能会覆盖全局背景。"],
+ iOS:[["将 .tgios-theme 作为文件发到自己的「收藏夹」，点开预览并应用。","在「壁纸」页把同名竖屏图存进照片。在 Telegram 的「设置 → 外观 → 聊天背景」中从照片选取。"],"iOS 默认使用渐变。收藏夹及应用后的主题可能同步到账号云端，应用时注意是否存在同名主题。"],
+ 壁纸:[["在原图上保存或在「壁纸」文件夹里找到对应 JPG。","仅想换背景时，直接在 Telegram 的全局聊天背景中选择图片。"],"横屏适合桌面和横置平板，竖屏适合手机和窄窗口。关闭模糊和平铺可以看清小零。"]
+};
+function select(kind,value){
+ document.querySelectorAll("button[data-"+kind+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[kind]===value)));
+ if(kind!=="system")document.body.dataset[kind]=value;
+ if(kind==="mode"){
+  render($("#desktop-demo"),value==="split"?"light":value,false);
+  render($("#mobile-demo"),value==="split"?"dark":value,true);
+ }else if(kind==="system"){
+  const [steps,tip]=instructions[value];
+  $(".dialog ol").innerHTML=steps.map(step=>'<li>'+step+'</li>').join("");
+  $(".tip").textContent=tip;
+  const ext={Desktop:"tdesktop-theme",Android:"attheme",iOS:"tgios-theme"}[value];
+  let html="";
+  for(const name of Object.values(names))for(const frame of (ext?[value==="Desktop"?"横屏":"竖屏"]:["横屏","竖屏"])){
+   const img="壁纸/"+name+"-"+frame+".jpg";
+   const src=ext?value+"/小零·"+name+"."+ext:img;
+   html+='<a download href="'+src+'"><img alt="" src="'+img+'"><div>'+name+'<small>'+(ext?'.'+ext:frame+' JPG')+'</small></div>'+icon("get")+'</a>';
+  }
+  $(".links").innerHTML=html;
+ }
+}
+for(const kind of ["mode","amount","system"])document.querySelectorAll("button[data-"+kind+"]").forEach(b=>b.onclick=()=>select(kind,b.dataset[kind]));
+$("#install").onclick=()=>$("dialog").showModal();
+$(".plain").onclick=()=>$("dialog").close();
+$("dialog").onclick=e=>{
+ const box=e.currentTarget.getBoundingClientRect();
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)e.currentTarget.close();
+};
+document.body.style.setProperty("--avatar-url","url(data:image/png;base64,__AVATAR__)");
+select("mode","split");select("amount","normal");select("system","Desktop");
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "id": "paseo-xiaoling-theme",
+  "name": "小零 · 零点调频",
+  "description": "夜班列车与落日站台，两套配色、窗边插画和薄荷工具栏。可在设置中的外观页选择。",
+  "icon": "assets/icon.png",
+  "requirements": {
+    "paseo": ">=0.22.4"
+  }
+}

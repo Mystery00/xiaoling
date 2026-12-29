@@ -1,0 +1,20 @@
+.gradle/
+.kotlin/
+build/
+out/
+.idea/
+*.iml
+__pycache__/
+*.pyc
+.DS_Store
+
+# 本地发行包、编译结果和生成的预览图。
+*.spmod
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+dist/
+target/
+previews/
+.reference/
+*.log

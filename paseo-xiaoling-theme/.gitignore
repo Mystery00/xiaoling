@@ -1,0 +1,6 @@
+node_modules/
+dist/
+previews/
+实机截图/
+*.log
+
