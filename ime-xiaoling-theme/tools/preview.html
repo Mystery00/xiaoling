@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小零 · 微软拼音主题｜离线预览与配置助手</title>
+<style>
+  :root {
+    --bg: #f3f7f6;
+    --surface: #ffffff;
+    --border: rgba(24, 48, 64, 0.12);
+    --text: #1c3040;
+    --muted: #5a727b;
+    --accent: #08766d;
+    --chip: #e6f4f0;
+  }
+  [data-page-mode="dark"] {
+    --bg: #0c1522;
+    --surface: #132033;
+    --border: rgba(130, 226, 198, 0.16);
+    --text: #edf5f7;
+    --muted: #98b0c0;
+    --accent: #82e2c6;
+    --chip: rgba(130, 226, 198, 0.14);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    transition: background .2s ease, color .2s ease;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 7px; cursor: pointer;
+    font: inherit; font-size: 13px; font-weight: 600;
+  }
+  .seg button.active { background: var(--accent); color: #0c2322; }
+  [data-page-mode="light"] .seg button.active { color: #ffffff; }
+  .grid { display: grid; grid-template-columns: 1.25fr .95fr; gap: 20px; align-items: start; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 15.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--accent); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; font-size: 12.5px; color: var(--muted); }
+  .toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+  .toolbar select, .toolbar input[type="range"] { accent-color: var(--accent); }
+  .toolbar select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; font: inherit;
+  }
+
+  /* 1:1 UniformToFill 背景模拟容器 */
+  .ime-surface {
+    position: relative; overflow: hidden; border-radius: 10px;
+    border: 1px solid var(--ime-border);
+    box-shadow: var(--ime-shadow);
+    isolation: isolate;
+  }
+  .ime-surface::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background-image: var(--ime-bg);
+    background-size: cover; background-position: center center;
+    filter: brightness(var(--ime-bright));
+  }
+
+  /* 微软拼音横向候选窗 */
+  .ime-stage {
+    padding: 26px 18px; border-radius: 12px;
+    background: repeating-linear-gradient(45deg, transparent 0 14px, rgba(128,128,128,.04) 14px 28px);
+    display: flex; flex-direction: column; gap: 14px; align-items: flex-start;
+    overflow-x: auto;
+  }
+  .ime-bar {
+    width: var(--bar-width, 440px); max-width: 100%;
+    padding: 8px 12px 10px;
+    color: var(--ime-key-text);
+  }
+  .ime-pinyin {
+    font-size: 12.5px; color: var(--ime-sug-text);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4px 5px; font-weight: 600;
+  }
+  .ime-candidates {
+    display: flex; align-items: center; gap: 4px;
+    padding-right: 92px; /* 为右侧小零画面留出呼吸空间示意 */
+    flex-wrap: nowrap; overflow: hidden;
+  }
+  .cand {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    padding: 4px 8px; border-radius: 6px; font-size: 15.5px; white-space: nowrap;
+    position: relative;
+  }
+  .cand .num { font-size: 11.5px; opacity: .72; font-variant-numeric: tabular-nums; }
+  .cand.active {
+    background: var(--ime-active-bg); color: var(--ime-sug-text); font-weight: 600;
+  }
+  .cand.active::before {
+    content: ""; position: absolute; left: 2px; top: 7px; bottom: 7px; width: 3px;
+    border-radius: 2px; background: var(--ime-active-bar);
+  }
+
+  /* Win+V 剪贴板面板 + 完整 16:9 裁切参考 */
+  .sub-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  @media (max-width: 720px) { .sub-grid { grid-template-columns: 1fr; } }
+  .winv {
+    width: 240px; height: 300px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    color: var(--ime-key-text);
+  }
+  .winv-head { font-size: 12.5px; font-weight: 700; color: var(--ime-sug-text); display: flex; justify-content: space-between; }
+  .winv-item {
+    border-radius: 8px; padding: 8px 10px; font-size: 12px;
+    background: var(--ime-key-bg); border: 1px solid var(--ime-border);
+  }
+  .crop-box {
+    position: relative; aspect-ratio: 16 / 9; width: 100%;
+    border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .crop-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .guide-band {
+    position: absolute; left: 0; right: 0; top: 32.2%; height: 35.6%;
+    border-top: 1.5px dashed #82e2c6; border-bottom: 1.5px dashed #82e2c6;
+    background: rgba(130, 226, 198, 0.08); pointer-events: none;
+  }
+  .guide-winv {
+    position: absolute; top: 0; bottom: 0; left: 28.9%; width: 42.2%;
+    border-left: 1.5px dashed #ffcc88; border-right: 1.5px dashed #ffcc88;
+    pointer-events: none;
+  }
+  .guide-label {
+    position: absolute; font-size: 11px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(12, 24, 38, 0.76); color: #fff; pointer-events: none;
+  }
+
+  /* 右侧配置表 */
+  .step-list { margin: 0 0 14px; padding-left: 18px; font-size: 13px; color: var(--muted); }
+  .step-list li { margin-bottom: 5px; }
+  .color-list { display: flex; flex-direction: column; gap: 9px; }
+  .color-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+  }
+  .swatch-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .swatch { width: 28px; height: 28px; border-radius: 7px; border: 1px solid rgba(128,128,128,.28); flex: none; }
+  .c-title { font-size: 13px; font-weight: 600; }
+  .c-desc { font-size: 11.5px; color: var(--muted); }
+  .copy-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    font: 600 12px/1.2 "Cascadia Mono", Consolas, monospace;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .metrics {
+    margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+    background: var(--chip); font-size: 12.5px;
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; padding: 9px 14px;
+    border-radius: 9px; background: #102032; color: #f1fff9; font-size: 13px;
+    opacity: 0; transform: translateY(8px); transition: .2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body data-page-mode="light">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>小零 · 微软拼音自定义主题</h1>
+      <p class="sub" id="subtitle">Windows 11 文本输入自定义主题（2736 × 1539 专绘居中裁切适配）</p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="tablist" aria-label="主题切换">
+        <button id="btn-light" class="active" type="button">亮色 · 晴空微语</button>
+        <button id="btn-dark" type="button">暗色 · 星湾夜语</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>
+        <span>实时窗口裁切模拟（UniformToFill）</span>
+        <span class="badge" id="contrast-badge">WCAG AA</span>
+      </h2>
+      <div class="toolbar">
+        <label>候选窗宽度
+          <select id="bar-width">
+            <option value="370">紧凑（约 4.3:1）</option>
+            <option value="440" selected>标准 5 词（约 5.1:1）</option>
+            <option value="520">长词组（约 6.0:1）</option>
+          </select>
+        </label>
+        <label>背景亮度 <span id="bright-val">96%</span>
+          <input id="bright-slider" type="range" min="65" max="100" value="96">
+        </label>
+        <label><input id="toggle-guides" type="checkbox" checked> 显示裁切线</label>
+      </div>
+
+      <div class="ime-stage">
+        <div class="ime-surface ime-bar" id="ime-bar">
+          <div class="ime-pinyin">
+            <span>xn'lk（小鹤双拼）</span>
+            <span style="opacity:.65;font-weight:400">‹ 1/3 ›</span>
+          </div>
+          <div class="ime-candidates">
+            <span class="cand active"><span class="num">1</span>小零</span>
+            <span class="cand"><span class="num">2</span>效率</span>
+            <span class="cand"><span class="num">3</span>消龄</span>
+            <span class="cand"><span class="num">4</span>晓玲</span>
+            <span class="cand"><span class="num">5</span>小灵</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">
+          注：实际候选窗字体、圆角与间距由 Windows 11 <code>TextInputHost</code> 控制，此处按系统等比居中裁切规则还原构图位置。
+        </div>
+      </div>
+
+      <div class="sub-grid">
+        <div class="ime-surface winv" id="winv-panel">
+          <div class="winv-head"><span>剪贴板 · Win+V</span><span>全部清除</span></div>
+          <div class="winv-item">git push -u origin main</div>
+          <div class="winv-item">收工以后·暮色回眸.png</div>
+          <div class="winv-item">ms-settings:personalization-textinput</div>
+        </div>
+        <div>
+          <div class="crop-box">
+            <img id="full-img" alt="完整 16:9 微软拼音底图">
+            <div class="guide-band" id="guide-band"></div>
+            <div class="guide-winv" id="guide-winv"></div>
+            <span class="guide-label" id="lbl-band" style="left:8px;top:33.5%">候选窗居中带 (Y 32%~68%)</span>
+            <span class="guide-label" id="lbl-winv" style="left:30%;top:8px">Win+V 居中区</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px">
+            完整 16:9（2736 × 1539）原图与双窗口裁切框参考：青色虚线为微软拼音横向候选窗可视区，暖金虚线为 Win+V / Win+. 面板可视区。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>
+        <span>Windows 11 配置参数</span>
+        <span class="badge" id="file-badge">2736 × 1539</span>
+      </h2>
+      <ol class="step-list">
+        <li>打开 <strong>设置 → 个性化 → 文本输入 → 自定义主题</strong>（或运行 <code>windows/Open-*-Setup.cmd</code>）。</li>
+        <li>依次填入 <strong>背景色</strong>、展开「<strong>背景图片</strong>」选择 <code>dist/</code> 中对应的 2736×1539 图片（契合度选 <strong>填充</strong>）。</li>
+        <li>点击下方按钮一键复制 <strong>主题色</strong>、<strong>文本颜色</strong>（及按需展开的触摸键盘按键底色），点 <strong>保存</strong> 即可。</li>
+      </ol>
+      <div class="color-list" id="color-list"></div>
+      <div class="metrics" id="metrics-box"></div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const DATA = __PAYLOAD__;
+let current = "light";
+
+function hexToRgba(hex, pct) {
+  const c = hex.replace("#", "");
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${(pct / 100).toFixed(2)})`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`已复制 ${label}：${text}`);
+  } catch {
+    prompt(`请手动复制 ${label}：`, text);
+  }
+}
+
+function applyTheme(mode) {
+  current = mode;
+  const t = DATA.themes[mode];
+  const w = t.win11;
+  const p = t.preview;
+  const m = DATA.metrics[mode];
+  const img = DATA.images[mode];
+
+  document.body.dataset.pageMode = mode;
+  document.getElementById("btn-light").classList.toggle("active", mode === "light");
+  document.getElementById("btn-dark").classList.toggle("active", mode === "dark");
+  document.getElementById("subtitle").textContent = `${t.name} — ${t.subtitle}`;
+  document.getElementById("file-badge").textContent = `${t.output_stem}.jpg`;
+  document.getElementById("contrast-badge").textContent = `候选字对比度 ${m.key_p5.toFixed(1)}:1`;
+
+  const slider = document.getElementById("bright-slider");
+  slider.value = w.image_brightness;
+  document.getElementById("bright-val").textContent = `${w.image_brightness}%`;
+
+  const root = document.documentElement.style;
+  root.setProperty("--ime-bg", `url("${img}")`);
+  root.setProperty("--ime-bright", `${w.image_brightness}%`);
+  root.setProperty("--ime-key-text", w.key_text);
+  root.setProperty("--ime-sug-text", w.suggestion_text);
+  root.setProperty("--ime-key-bg", hexToRgba(w.key_bg, w.key_bg_opacity));
+  root.setProperty("--ime-border", p.border);
+  root.setProperty("--ime-active-bg", p.active_bg);
+  root.setProperty("--ime-active-bar", p.active_bar);
+  root.setProperty("--ime-shadow", p.shadow);
+
+  document.getElementById("full-img").src = img;
+
+  const rows = [
+    { label: "1. 背景色", desc: "窗口纯色底（图片加载/兜底背景）", val: w.window_bg, swatch: w.window_bg },
+    { label: "2. 背景图片（dist/）", desc: `契合度选「${w.image_fit}」，亮度滑块${mode === "light" ? "居中即可" : "居中或略向左"}`, val: `${t.output_stem}.jpg`, swatch: w.accent },
+    { label: "3. 主题色", desc: "首候选选中高亮与强调色", val: w.accent, swatch: w.accent },
+    { label: "4. 文本颜色", desc: "微软拼音候选词与界面文字", val: w.key_text, swatch: w.key_text },
+    { label: "5. 触摸键盘（展开按需）", desc: `按键底色参考（不透明度 ${w.key_bg_opacity}%）`, val: w.key_bg, swatch: w.key_bg },
+  ];
+
+  const list = document.getElementById("color-list");
+  list.innerHTML = "";
+  for (const r of rows) {
+    const div = document.createElement("div");
+    div.className = "color-row";
+    div.innerHTML = `
+      <div class="swatch-wrap">
+        <span class="swatch" style="background:${r.swatch}"></span>
+        <div>
+          <div class="c-title">${r.label}</div>
+          <div class="c-desc">${r.desc}</div>
+        </div>
+      </div>
+      <button class="copy-btn" type="button">${r.val}</button>
+    `;
+    div.querySelector("button").addEventListener("click", () => copyText(r.val, r.label));
+    list.appendChild(div);
+  }
+
+  document.getElementById("metrics-box").innerHTML =
+    `<strong>候选字区（左侧 0%~70%，Y 32%~68%）实测对比度：</strong><br>` +
+    `候选词文字 P5 <strong>${m.key_p5.toFixed(2)}:1</strong>（最低 ${m.key_min.toFixed(2)}:1，均通过 WCAG AA 4.5:1）；` +
+    `建议文字 P5 <strong>${m.sug_p5.toFixed(2)}:1</strong>（最低 ${m.sug_min.toFixed(2)}:1）。`;
+}
+
+document.getElementById("btn-light").addEventListener("click", () => applyTheme("light"));
+document.getElementById("btn-dark").addEventListener("click", () => applyTheme("dark"));
+document.getElementById("bar-width").addEventListener("change", (e) => {
+  document.getElementById("ime-bar").style.setProperty("--bar-width", `${e.target.value}px`);
+});
+document.getElementById("bright-slider").addEventListener("input", (e) => {
+  document.getElementById("bright-val").textContent = `${e.target.value}%`;
+  document.documentElement.style.setProperty("--ime-bright", `${e.target.value}%`);
+});
+document.getElementById("toggle-guides").addEventListener("change", (e) => {
+  const disp = e.target.checked ? "" : "none";
+  for (const id of ["guide-band", "guide-winv", "lbl-band", "lbl-winv"]) {
+    document.getElementById(id).style.display = disp;
+  }
+});
+
+applyTheme("light");
+</script>
+</body>
+</html>

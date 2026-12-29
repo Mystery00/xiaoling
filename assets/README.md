@@ -1,6 +1,6 @@
 # 小零（Xiaoling）衍生素材库
 
-本目录收录了 **18 张小零高清 PNG**，包括四张宽屏壁纸和从仓库各子项目汇总的 14 张原画，便于统一浏览、检索与后续二次创作。
+本目录收录了 **20 张小零高清 PNG**，包括四张宽屏壁纸和从仓库各子项目汇总的 16 张原画，便于统一浏览、检索与后续二次创作。
 
 - 核心人设、历版设定基准图（《收工以后·暮色回眸》《小零的夕阳回眸》《小零·薄荷回眸》与十月原型）见 [角色档案](../character/README.md)。
 - 从子项目汇总的原画与来源文件字节完全一致，Git 会对相同内容去重。各子项目仍保留自有路径以便独立构建。纯薄荷绿 UI 图标图集与派生压缩小图仍留存于各自项目中。
@@ -32,6 +32,11 @@
 | :---: | :---: |
 | <img src="illustrations/见信-晴空来信-竖屏.png" height="320" alt="见信 晴空来信 竖屏"> | <img src="illustrations/见信-月下回信-竖屏.png" height="320" alt="见信 月下回信 竖屏"> |
 | 853 × 1844 · 来源 [Telegram 主题](../telegram-xiaoling-theme/art/晴空来信-竖屏.png) · [创作记录](../telegram-xiaoling-theme/art/创作记录.md) | 853 × 1844 · 来源 [Telegram 主题](../telegram-xiaoling-theme/art/月下回信-竖屏.png) · [创作记录](../telegram-xiaoling-theme/art/创作记录.md) |
+
+| [微软拼音 · 晴空微语（亮色）](illustrations/微软拼音-晴空微语-亮色.png) | [微软拼音 · 星湾夜语（暗色）](illustrations/微软拼音-星湾夜语-暗色.png) |
+| :---: | :---: |
+| <img src="illustrations/微软拼音-晴空微语-亮色.png" width="360" alt="微软拼音 晴空微语 亮色"> | <img src="illustrations/微软拼音-星湾夜语-暗色.png" width="360" alt="微软拼音 星湾夜语 暗色"> |
+| 1568 × 882 · 来源 [微软拼音主题](../ime-xiaoling-theme/art/晴空微语-亮色.png) · [创作记录](../ime-xiaoling-theme/art/创作记录.md) | 1568 × 882 · 来源 [微软拼音主题](../ime-xiaoling-theme/art/星湾夜语-暗色.png) · [创作记录](../ime-xiaoling-theme/art/创作记录.md) |
 
 ## 透明表情原画 · `expressions/`
 

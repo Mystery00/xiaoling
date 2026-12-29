@@ -16,6 +16,7 @@
 | [paseo-xiaoling-theme](paseo-xiaoling-theme/) | 小零 · 零点调频 | Paseo | Paseo 本地主题插件（夜班列车 / 落日站台色板、背景插画、工具栏图标与主题设置面板） |
 | [telegram-xiaoling-theme](telegram-xiaoling-theme/) | 小零 · 见信 | Telegram (Desktop / Android / iOS) | Telegram 三端原生主题构建脚本与原画素材（晴空来信 / 月下回信） |
 | [xiaoling-cursors](xiaoling-cursors/) | 小零 · 月光信号 · 夕阳回眸 | Windows / macOS | 动态鼠标指针生成器与原画素材（Windows ANI 17 款 / macOS Mousecape 21 款） |
+| [ime-xiaoling-theme](ime-xiaoling-theme/) | 小零 · 微软拼音自定义主题 | Windows 11 微软拼音 | 亮/暗双套居中裁切专绘底图（2736×1539）、对比度校验、离线预览与配置助手 |
 
 ## 构建说明
 
@@ -25,5 +26,6 @@
 - [paseo-xiaoling-theme/README.md](paseo-xiaoling-theme/README.md)
 - [telegram-xiaoling-theme/README.md](telegram-xiaoling-theme/README.md)
 - [xiaoling-cursors/README.md](xiaoling-cursors/README.md)
+- [ime-xiaoling-theme/README.md](ime-xiaoling-theme/README.md)
 
 > 各子项目的构建缓存、打包产物与本地预览由 `.gitignore` 排除，可按项目说明重新生成。角色档案单独保留了归档的指针示例。
