@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小零 · Windows Terminal 主题预览</title>
+<style>
+  :root {
+    --page-bg: #eef5f3;
+    --card-bg: #ffffff;
+    --card-border: rgba(28, 48, 64, 0.12);
+    --page-text: #1c3040;
+    --page-muted: #58707a;
+    --accent: #08766d;
+  }
+  [data-mode="dark"] {
+    --page-bg: #080e18;
+    --card-bg: #101b2c;
+    --card-border: rgba(130, 226, 198, 0.16);
+    --page-text: #eaf4f7;
+    --page-muted: #8ea7bb;
+    --accent: #82e2c6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page-bg); color: var(--page-text);
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    transition: background .2s ease, color .2s ease;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--page-muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--card-border); }
+  .seg button {
+    border: 0; background: transparent; color: var(--page-muted);
+    padding: 6px 13px; border-radius: 7px; cursor: pointer; font: 600 13px inherit;
+  }
+  .seg button.active { background: var(--accent); color: #0c2222; }
+  [data-mode="light"] .seg button.active { color: #fff; }
+  .slider-box {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border-radius: 10px; background: var(--card-bg); border: 1px solid var(--card-border);
+    font-size: 12.5px; color: var(--page-muted);
+  }
+  .slider-box input { accent-color: var(--accent); }
+
+  /* Windows Terminal 窗口模拟 */
+  .wt-window {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--wt-frame);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+  }
+  .wt-tabrow {
+    height: 40px; padding: 6px 10px 0;
+    background: var(--wt-tabrow);
+    display: flex; align-items: flex-end; justify-content: space-between;
+    user-select: none;
+  }
+  .wt-tabs { display: flex; gap: 4px; align-items: flex-end; }
+  .wt-tab {
+    padding: 7px 14px; border-radius: 8px 8px 0 0; font-size: 12.5px;
+    color: var(--wt-fg); opacity: .72; display: flex; align-items: center; gap: 8px;
+  }
+  .wt-tab.active { background: var(--wt-bg); opacity: 1; font-weight: 600; }
+  .wt-winbtns { display: flex; gap: 14px; align-items: center; padding: 0 8px 8px; font-size: 12px; opacity: .75; color: var(--wt-fg); }
+  .wt-body {
+    position: relative; min-height: 470px;
+    display: grid; grid-template-columns: 1fr;
+    background: var(--wt-bg); color: var(--wt-fg);
+    font-family: "Maple Mono NF CN", "Cascadia Mono", Consolas, monospace;
+    font-size: 13.5px; line-height: 1.65;
+  }
+  .wt-body.split { grid-template-columns: 1fr 1fr; }
+  .wt-pane {
+    position: relative; padding: 18px 20px; overflow: hidden; isolation: isolate;
+  }
+  .wt-body.split .wt-pane:first-child { border-right: 1px solid var(--wt-frame); }
+  .wt-pane::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: var(--wt-img);
+    background-repeat: no-repeat;
+    background-position: var(--wt-pos);
+    background-size: var(--wt-size);
+    opacity: var(--wt-img-opacity);
+  }
+  .line { white-space: pre-wrap; word-break: break-all; }
+  .c-green { color: var(--ansi-green); }
+  .c-cyan { color: var(--ansi-cyan); }
+  .c-blue { color: var(--ansi-blue); }
+  .c-yellow { color: var(--ansi-yellow); }
+  .c-red { color: var(--ansi-red); }
+  .c-purple { color: var(--ansi-purple); }
+  .c-muted { color: var(--ansi-brightBlack); }
+  .sel { background: var(--wt-sel); border-radius: 3px; padding: 0 2px; }
+  .cursor { display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: var(--wt-cursor); }
+
+  /* 16色 ANSI 色板展示 */
+  .palette-card {
+    margin-top: 18px; padding: 16px 18px; border-radius: 12px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+  }
+  .palette-card h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  @media (max-width: 760px) { .swatches { grid-template-columns: repeat(4, 1fr); } }
+  .sw {
+    border-radius: 8px; padding: 8px 9px; font-size: 11px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    border: 1px solid var(--card-border);
+    background: var(--wt-bg);
+  }
+  .sw-dot { height: 18px; border-radius: 4px; margin-bottom: 5px; }
+  .sw-name { color: var(--wt-fg); font-weight: 600; }
+  .sw-hex { color: var(--ansi-brightBlack); }
+</style>
+</head>
+<body data-mode="dark">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>小零 · Windows Terminal 定制主题</h1>
+      <p class="sub" id="subtitle">自动跟随 Windows 深/浅色模式 · 右下角透明小零 + 16 色高对比 ANSI 编程配色</p>
+    </div>
+    <div class="seg" role="tablist">
+      <button id="m-light" type="button">亮色 · 晴空微语</button>
+      <button id="m-dark" class="active" type="button">暗色 · 星湾夜语</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="seg">
+      <button id="s-sticker" class="active" type="button">右下角小零（推荐）</button>
+      <button id="s-scene" type="button">全屏淡化场景</button>
+      <button id="s-clean" type="button">纯净配色</button>
+    </div>
+    <div class="slider-box">
+      <span>背景不透明度</span>
+      <input id="op-slider" type="range" min="10" max="80" value="42">
+      <strong id="op-val">42%</strong>
+    </div>
+    <div class="slider-box">
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+        <input id="split-toggle" type="checkbox"> 模拟 Alt+Shift+D 分屏
+      </label>
+    </div>
+  </div>
+
+  <div class="wt-window">
+    <div class="wt-tabrow">
+      <div class="wt-tabs">
+        <div class="wt-tab active">PowerShell · D:\projects\xiaoling</div>
+        <div class="wt-tab">Ubuntu (WSL)</div>
+        <div class="wt-tab" style="opacity:.45">＋</div>
+      </div>
+      <div class="wt-winbtns"><span>─</span><span>▢</span><span>✕</span></div>
+    </div>
+    <div class="wt-body" id="wt-body">
+      <div class="wt-pane">
+        <div class="line"><span class="c-cyan">PS</span> <span class="c-blue">D:\projects\xiaoling</span> <span class="c-purple">(main)</span> <span class="c-green">&gt;</span> git status -sb</div>
+        <div class="line"><span class="c-green">## main...origin/main</span></div>
+        <div class="line"><span class="c-yellow"> M</span> README.md</div>
+        <div class="line"><span class="c-green">??</span> wt-xiaoling-theme/</div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="c-cyan">PS</span> <span class="c-blue">D:\projects\xiaoling</span> <span class="c-purple">(main)</span> <span class="c-green">&gt;</span> git diff --stat</div>
+        <div class="line"><span class="c-muted">diff --git a/wt-xiaoling-theme/tools/palettes.py</span></div>
+        <div class="line"><span class="c-red">- "colorScheme": "One Half Dark"</span></div>
+        <div class="line"><span class="c-green">+ "colorScheme": { "dark": "小零 · 星湾夜语", "light": "小零 · 晴空微语" }</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="c-cyan">PS</span> <span class="c-blue">D:\projects\xiaoling</span> <span class="c-purple">(main)</span> <span class="c-green">&gt;</span> <span class="sel">.\wt-xiaoling-theme\windows\Install-Auto.cmd</span></div>
+        <div class="line"><span class="c-green">[OK]</span> Backed up existing settings.json</div>
+        <div class="line"><span class="c-green">[OK]</span> Installed themes &amp; ANSI schemes (auto light/dark)</div>
+        <div class="line"><span class="c-yellow">[INFO]</span> Font preserved: <span class="c-cyan">Maple Mono NF CN</span></div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="c-cyan">PS</span> <span class="c-blue">D:\projects\xiaoling</span> <span class="c-purple">(main)</span> <span class="c-green">&gt;</span> <span class="cursor"></span></div>
+      </div>
+      <div class="wt-pane" id="pane-2" style="display:none">
+        <div class="line"><span class="c-green">mystery0@xiaoling</span>:<span class="c-blue">~/work</span>$ py -3 -B tools/build.py --check</div>
+        <div class="line"><span class="c-cyan">[light]</span> foreground=<span class="c-green">12.9:1</span>, min_semantic=<span class="c-green">5.1:1</span></div>
+        <div class="line"><span class="c-cyan">[dark]</span>  foreground=<span class="c-green">15.2:1</span>, min_semantic=<span class="c-green">6.8:1</span></div>
+        <div class="line"><span class="c-green">CHECK PASS</span>: all assets verified.</div>
+        <div class="line">&nbsp;</div>
+        <div class="line"><span class="c-muted"># 分屏时右下角透明小零保持原比例贴底，不拉伸不变形</span></div>
+        <div class="line"><span class="c-green">mystery0@xiaoling</span>:<span class="c-blue">~/work</span>$ <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="palette-card">
+    <h2>
+      <span id="pal-title">16 色 ANSI 色板</span>
+      <span style="font-size:12.5px;color:var(--page-muted)" id="pal-metrics"></span>
+    </h2>
+    <div class="swatches" id="swatches"></div>
+  </div>
+</div>
+
+<script>
+const DATA = __PAYLOAD__;
+let mode = "dark";
+let style = "sticker";
+
+function render() {
+  const s = DATA.schemes[mode];
+  const t = DATA.themes[mode];
+  const m = DATA.metrics[mode];
+  document.body.dataset.mode = mode;
+
+  document.getElementById("m-light").classList.toggle("active", mode === "light");
+  document.getElementById("m-dark").classList.toggle("active", mode === "dark");
+  document.getElementById("s-sticker").classList.toggle("active", style === "sticker");
+  document.getElementById("s-scene").classList.toggle("active", style === "scene");
+  document.getElementById("s-clean").classList.toggle("active", style === "clean");
+
+  const r = document.documentElement.style;
+  r.setProperty("--wt-bg", s.background);
+  r.setProperty("--wt-fg", s.foreground);
+  r.setProperty("--wt-cursor", s.cursorColor);
+  r.setProperty("--wt-sel", s.selectionBackground);
+  r.setProperty("--wt-tabrow", t.tabRow.background);
+  r.setProperty("--wt-frame", t.window.frame);
+  for (const k of ["red","green","yellow","blue","purple","cyan","brightBlack"]) {
+    r.setProperty(`--ansi-${k}`, s[k]);
+  }
+
+  const slider = document.getElementById("op-slider");
+  if (style === "sticker") {
+    r.setProperty("--wt-img", `url("${DATA.stickerUri}")`);
+    r.setProperty("--wt-pos", "right bottom");
+    r.setProperty("--wt-size", "auto 340px");
+    r.setProperty("--wt-img-opacity", (slider.value / 100).toFixed(2));
+  } else if (style === "scene") {
+    r.setProperty("--wt-img", `url("${DATA.sceneUris[mode]}")`);
+    r.setProperty("--wt-pos", "right center");
+    r.setProperty("--wt-size", "cover");
+    r.setProperty("--wt-img-opacity", (slider.value / 100).toFixed(2));
+  } else {
+    r.setProperty("--wt-img", "none");
+    r.setProperty("--wt-img-opacity", "0");
+  }
+  document.getElementById("op-val").textContent = `${slider.value}%`;
+
+  document.getElementById("pal-title").textContent = `${s.name} · 16 色 ANSI 方案`;
+  document.getElementById("pal-metrics").textContent =
+    `前景对比度 ${m.foreground_contrast}:1 · 语义色最低 ${m.min_semantic_contrast}:1`;
+
+  const keys = [
+    "black","red","green","yellow","blue","purple","cyan","white",
+    "brightBlack","brightRed","brightGreen","brightYellow","brightBlue","brightPurple","brightCyan","brightWhite"
+  ];
+  const sw = document.getElementById("swatches");
+  sw.innerHTML = "";
+  for (const k of keys) {
+    const el = document.createElement("div");
+    el.className = "sw";
+    el.innerHTML = `<div class="sw-dot" style="background:${s[k]}"></div><div class="sw-name">${k}</div><div class="sw-hex">${s[k]}</div>`;
+    sw.appendChild(el);
+  }
+}
+
+document.getElementById("m-light").onclick = () => { mode = "light"; render(); };
+document.getElementById("m-dark").onclick = () => { mode = "dark"; render(); };
+document.getElementById("s-sticker").onclick = () => { style = "sticker"; document.getElementById("op-slider").value = 42; render(); };
+document.getElementById("s-scene").onclick = () => { style = "scene"; document.getElementById("op-slider").value = 22; render(); };
+document.getElementById("s-clean").onclick = () => { style = "clean"; render(); };
+document.getElementById("op-slider").oninput = () => render();
+document.getElementById("split-toggle").onchange = (e) => {
+  document.getElementById("wt-body").classList.toggle("split", e.target.checked);
+  document.getElementById("pane-2").style.display = e.target.checked ? "" : "none";
+};
+
+render();
+</script>
+</body>
+</html>

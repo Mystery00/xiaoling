@@ -1,6 +1,6 @@
 # 小零（Xiaoling）衍生素材库
 
-本目录收录了 **20 张小零高清 PNG**，包括四张宽屏壁纸和从仓库各子项目汇总的 16 张原画，便于统一浏览、检索与后续二次创作。
+本目录收录了 **21 张小零高清 PNG**，包括四张宽屏壁纸和从仓库各子项目汇总的 17 张原画，便于统一浏览、检索与后续二次创作。
 
 - 核心人设、历版设定基准图（《收工以后·暮色回眸》《小零的夕阳回眸》《小零·薄荷回眸》与十月原型）见 [角色档案](../character/README.md)。
 - 从子项目汇总的原画与来源文件字节完全一致，Git 会对相同内容去重。各子项目仍保留自有路径以便独立构建。纯薄荷绿 UI 图标图集与派生压缩小图仍留存于各自项目中。
@@ -53,6 +53,7 @@
 | <img src="stickers-and-icons/探头小零-封面贴纸.png" width="140" alt="探头小零 封面贴纸"> | [探头小零 · 封面贴纸](stickers-and-icons/探头小零-封面贴纸.png) | 1385 × 1136 | [SPW 主题](../salt-xiaoling-theme/src/main/resources/art/cover-peek.png)（Paseo 输入框贴纸同源）· [生图记录](../salt-xiaoling-theme/docs/生图记录.md) |
 | <img src="stickers-and-icons/零点调频-侧栏Q版图标集.png" width="220" alt="零点调频 侧栏Q版图标集"> | [零点调频 · 侧栏 Q 版图标集](stickers-and-icons/零点调频-侧栏Q版图标集.png) | 1774 × 887 | [SPW 主题](../salt-xiaoling-theme/src/main/resources/art/icon-atlas.png) · [生图记录](../salt-xiaoling-theme/docs/生图记录.md) |
 | <img src="stickers-and-icons/Paseo-终端图标原画.png" width="140" alt="Paseo 终端图标原画"> | [Paseo · 终端图标原画](stickers-and-icons/Paseo-终端图标原画.png) | 1254 × 1254 | [Paseo 主题](../paseo-xiaoling-theme/design/icon-master.png) · [图标提示词](../paseo-xiaoling-theme/design/图标提示词.md) |
+| <img src="stickers-and-icons/微软终端-右下角透明立绘.png" width="120" alt="微软终端 右下角透明立绘"> | [微软终端 · 右下角透明立绘](stickers-and-icons/微软终端-右下角透明立绘.png) | 1064 × 1520 | [Windows Terminal 主题](../wt-xiaoling-theme/art/终端小零-右下角立绘.png) · [创作记录](../wt-xiaoling-theme/art/创作记录.md) |
 
 ## 界面概念图 · `concepts/`
 
