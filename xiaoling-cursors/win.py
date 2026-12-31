@@ -14,11 +14,16 @@ ROOT = Path(__file__).resolve().parent
 ROLES = ("Arrow Help AppStarting Wait Crosshair IBeam NWPen No SizeNS SizeWE "
          "SizeNWSE SizeNESW SizeAll UpArrow Hand Pin Person").split()
 SIZES = (64, 48, 32, 96)  # 零尺寸请求优先读取首项，指定尺寸时由 Windows 选图。
+# Windows 11 实时 DXGI 实测表明，60/120 帧的 .ani 会频繁回退为 1-bit MASKED_COLOR，
+# 导致半透明边缘失去混合并闪烁；30 帧（15 fps，每帧 4 jiffy，完整 2 秒循环）稳定走真 Alpha。
+STEPS = 30
+# 仅影响 1-bit AND 蒙版（供掩码路径回退），对真 32 位 Alpha 与 DrawIconEx 零损失。
+MASK_ALPHA = 128
 
 
 def _header(steps):
-    _check(steps in (60, 120), steps)
-    return pack("<9I", 36, steps, steps, 0, 0, 0, 0, 120//steps, 1)
+    _check(steps in (24, 30, 60, 120), steps)
+    return pack("<9I", 36, steps, steps, 0, 0, 32, 1, 120 // steps, 1)
 
 
 def _check(ok, where):
@@ -46,9 +51,13 @@ def _cur(im, xy):
     start = 6 + 16 * len(SIZES)
     for size in SIZES:
         # DIB 的颜色和单色 AND 掩码均从底行向上排列，各行按 4 字节对齐。
+        # 全透明像素归零 RGB 避免残留脏色；AND 掩码按半透明阈值裁切，防止偶发掩码回退出现深色外圈。
         frame = im.resize((size, size), Image.Resampling.LANCZOS)
-        pixels = frame.tobytes("raw", "BGRA", 0, -1)
-        mask = frame.getchannel("A").point(lambda a: 255 if a == 0 else 0, "1")
+        cleaned = Image.new("RGBA", (size, size))
+        cleaned.putdata([(r, g, b, a) if a else (0, 0, 0, 0)
+                         for r, g, b, a in frame.get_flattened_data()])
+        pixels = cleaned.tobytes("raw", "BGRA", 0, -1)
+        mask = cleaned.getchannel("A").point(lambda a: 255 if a < MASK_ALPHA else 0, "1")
         data = pixels + mask.tobytes("raw", "1", 4*((size+31)//32), -1)
         dib = pack("<IiiHH6I", 40, size, size*2, 1, 32, 0, len(data), 0, 0, 0, 0) + data
         entries.append(pack("<4B2H2I", size, size, 0, 0, *_hotspot(xy, size), len(dib), start))
@@ -64,13 +73,20 @@ def _ani(images, xy):
     return _chunk(b"RIFF", b"ACON" + _chunk(b"anih", header) + _chunk(b"LIST", body))
 
 
-def build(frames, hotspots, output, variant=MINT):
+def _sample(images, steps):
+    total = len(images)
+    _check(steps in (24, 30, 60, 120) and total >= steps and total % steps == 0, (total, steps))
+    stride = total // steps
+    return images[::stride]
+
+
+def build(frames, hotspots, output, variant=MINT, steps=STEPS):
     output = Path(output)
     folder = output / "Cursors"
     folder.mkdir(parents=True, exist_ok=True)
     manifest = []
     for role in ROLES:
-        raw = _ani(frames[role], hotspots[role])
+        raw = _ani(_sample(frames[role], steps), hotspots[role])
         (folder / f"{role}.ani").write_bytes(raw)
         manifest.append(f"{hashlib.sha256(raw).hexdigest()}  {role}.ani")
     (output / "SHA256SUMS").write_text("\n".join(manifest)+"\n", encoding="ascii")
@@ -85,7 +101,7 @@ def build(frames, hotspots, output, variant=MINT):
             (output / src.name).write_text(content, encoding=encoding, newline="\r\n")
     doc = (ROOT / "Windows.md").read_text(encoding="utf-8")
     doc = doc.replace(MINT.theme, variant.theme).replace(MINT.package, variant.package)
-    (output / "Windows.md").write_text(doc.replace("60 帧/秒", f"{len(frames['Arrow'])//2} 帧/秒"),
+    (output / "Windows.md").write_text(doc.replace("15 帧/秒", f"{steps//2} 帧/秒"),
                                         encoding="utf-8")
     verify(output, hotspots)
 
@@ -108,7 +124,17 @@ def _inspect(data, path, xy, steps):
             if xy is not None:
                 _check(_hotspot(xy, size) == (x,y), (path, size, xy))
             _check(unpack_from("<IiiHHI", data, start+p) == (40, size, size*2, 1, 32, 0), path)
-            _check(n == 40 + size*(size*4 + 4*((size+31)//32)), path)
+            stride = 4*((size+31)//32)
+            _check(n == 40 + size*(size*4 + stride), path)
+            px_off = start + p + 40
+            px_raw = data[px_off : px_off + size*size*4]
+            mask_raw = data[px_off + size*size*4 : px_off + size*size*4 + size*stride]
+            frame_im = Image.frombytes("RGBA", (size, size), px_raw, "raw", "BGRA", 0, -1)
+            _check(all(a or not (r or g or b) for r, g, b, a in frame_im.get_flattened_data()),
+                   (path, index, size, "dirty transparent RGB"))
+            expected_mask = frame_im.getchannel("A").point(lambda a: 255 if a < MASK_ALPHA else 0, "1")
+            _check(mask_raw == expected_mask.tobytes("raw", "1", stride, -1),
+                   (path, index, size, "mask threshold"))
             ptr += n
         _check(ptr == length, path)
         offset = start + length

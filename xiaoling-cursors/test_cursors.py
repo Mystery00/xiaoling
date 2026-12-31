@@ -120,6 +120,49 @@ class RenderTests(unittest.TestCase):
                 self.assertEqual(unpack_from('<HH',raw,10+16*i),xy)
                 self.assertGreaterEqual(im.resize((side,side),Image.Resampling.LANCZOS).getpixel(xy)[3],230)
 
+    def test_windows_alpha_hygiene_and_mask_threshold(self):
+        # 透明像素归零 RGB、AND 蒙版采用半透明阈值，既防掩码回退深边，又不损真 Alpha 渲染。
+        from struct import unpack_from
+        for role in ('Arrow', 'Wait', 'Hand', 'IBeam'):
+            im = cursors.render(role, 0)
+            raw = win._cur(im, cursors.HOT[role])
+            for i, side in enumerate(win.SIZES):
+                w, h, _, _, _, _, n, off = unpack_from('<4B2H2I', raw, 6 + 16*i)
+                self.assertEqual((w, h), (side, side))
+                stride = 4 * ((side + 31) // 32)
+                px = raw[off + 40 : off + 40 + side*side*4]
+                msk = raw[off + 40 + side*side*4 : off + 40 + side*side*4 + side*stride]
+                dib_im = Image.frombytes('RGBA', (side, side), px, 'raw', 'BGRA', 0, -1)
+                self.assertTrue(all(a or not (r or g or b) for r, g, b, a in dib_im.get_flattened_data()))
+                # 保留完整平滑半透明梯度（1..127 非空），同时 AND 蒙版在 < 128 处标透明。
+                alphas = [a for _, _, _, a in dib_im.get_flattened_data()]
+                self.assertTrue(any(1 <= a < win.MASK_ALPHA for a in alphas), (role, side))
+                expected = dib_im.getchannel('A').point(lambda a: 255 if a < win.MASK_ALPHA else 0, '1')
+                self.assertEqual(msk, expected.tobytes('raw', '1', stride, -1))
+
+    def test_windows_ani_30_step_build_and_verify(self):
+        from struct import unpack_from
+        with TemporaryDirectory() as td:
+            out = Path(td)
+            frames = {r: [cursors.render(r, i / 120) for i in range(0, 120, 4)] for r in win.ROLES}
+            # 传入 30 帧或 120 帧均应产出精确 30 帧、jifRate=4（15 fps、2 秒循环）、32bpp anih。
+            frames_120 = {r: [f for f in seq for _ in range(4)] for r, seq in frames.items()}
+            win.build(frames_120, cursors.HOT, out)
+            arrow_raw = (out / 'Cursors' / 'Arrow.ani').read_bytes()
+            anih = unpack_from('<9I', arrow_raw, 20)
+            self.assertEqual(anih, (36, 30, 30, 0, 0, 32, 1, 4, 1))
+            # 破坏一像素透明 RGB 后 _inspect 必须拒绝。
+            bad = bytearray(arrow_raw)
+            icon_off = arrow_raw.index(b'icon') + 8
+            px_off = icon_off + unpack_from('<I', arrow_raw, icon_off + 18)[0] + 40
+            # 找到一个 alpha == 0 的像素写入非零蓝通道
+            for k in range(0, 64*64*4, 4):
+                if bad[px_off + k + 3] == 0:
+                    bad[px_off + k] = 99
+                    break
+            with self.assertRaisesRegex(ValueError, 'dirty transparent RGB'):
+                win._inspect(bytes(bad), Path('bad.ani'), cursors.HOT['Arrow'], 30)
+
     def test_legacy_render_and_cache(self):
         self.assertNotEqual(make.cache_key('Wait'),make.cache_key('Wait',SUNSET))
         modern = cursors.render('Wait',0)
