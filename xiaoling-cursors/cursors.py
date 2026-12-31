@@ -1,5 +1,6 @@
 """指针轮廓与点击坐标共用同一份布局；各状态只为非点击区域设置关键帧。"""
 from math import sin, cos, tau
+from variants import MINT as MINT_THEME, SUNSET
 from art import INK, MILK, HONEY, MINT, path, dot, line, ellipse, group, g, star, portrait, draw, svg, pulse
 
 
@@ -8,7 +9,7 @@ LAYOUT = {
     'Arrow':       ((7,7),   (78,78,92), 'proud'),
     'Help':        ((7,7),   (77,79,89), 'ask'),
     'AppStarting': ((7,7),   (77,81,84), 'dizzy'),
-    'Wait':        ((64,64), (64,64,86), 'wait'),
+    'Wait':        ((64,64), (74,78,91), 'wait'),
     'Crosshair':   ((44,44), (88,89,72), 'focus'),
     'IBeam':       ((29,60), (86,78,76), 'read'),
     'NWPen':       ((7,82),  (85,83,80), 'pen'),
@@ -31,6 +32,7 @@ LAYOUT = {
     'ContextMenu': ((7,7),   (77,79,88), 'joy'),
     'VerticalIBeam':((60,29),(73,86,76), 'read')
 }
+SUNSET_LAYOUT = {**LAYOUT, 'Wait': ((64,64), (64,64,86), 'wait')}
 HOT = {k:v[0] for k,v in LAYOUT.items()}
 
 
@@ -162,7 +164,22 @@ def resize(role,t):
     return group(body, f'translate({x} {y}) rotate({a})')
 
 
-def symbol(role,t):
+def thinking(t):
+    """月牙浮在视线前方，三点按顺序跳动，每秒传递一次。"""
+    w = tau*t
+    crescent = 'M3 -17 C-17 -21 -25 5 -11 15 C0 23 16 15 17 4 C4 12 -10 -4 3 -17Z'
+    moon = badge(crescent, 'gold', 3.7) + line('M-9 -10 Q-15 -5 -13 3', MILK, 2.3)
+    body = group(moon, f'translate(28 {27+1.8*cos(w)}) rotate({-9+14*sin(w)}) scale(.94)')
+    body += star(40,19+1.6*sin(w),8.5+1.7*cos(2*w),g('jade'),2.2,16*sin(w))
+    for i in range(3):
+        bounce = pulse(2*t, .18+i*.22, .25, 0)
+        x, y = 10+12*i, 61-5.8*bounce
+        r = 3.55+.8*bounce
+        body += dot(x,y,r+2.4) + ellipse(x,y,r,r,g('jade') if i != 1 else MILK,INK,2.45)
+    return body
+
+
+def symbol(role,t,variant=MINT_THEME):
     if role in ('Arrow','Help','AppStarting','Copy','Alias','ContextMenu'):
         return group(pointer(t),'translate(7 7) scale(.87) translate(-7 -7)')
     if role in ('Hand','Pin','Person','OpenHand','ClosedHand'): return gloves(role,t)
@@ -187,20 +204,20 @@ def symbol(role,t):
         b+=ellipse(32,32,30.6,30.6,MILK)+ellipse(32,32,26,26,g('jade'),INK,4.2)
         b+=ellipse(32,32,18.8,18.8,MILK,INK,2.7)
         return b+line('M22 32 H42'+(' M32 22 V42' if role=='ZoomIn' else ''),INK,5.4)
-    if role=='Wait': return spinner(t,64,64,49.5,True)
+    if role=='Wait':
+        return thinking(t) if variant == MINT_THEME else spinner(t,64,64,49.5,True)
     raise KeyError(role)
 
 
-def source(role,t,preview=False):
-    _,(x,y,width),mood = LAYOUT[role]
-    head = group(portrait(t,mood),f'translate({x} {y}) scale({width/100}) translate(-50 -50)')
-    pointer_art = symbol(role,t)
+def source(role,t,preview=False,variant=MINT_THEME):
+    layout = SUNSET_LAYOUT if variant == SUNSET else LAYOUT
+    _,(x,y,width),mood = layout[role]
+    head = group(portrait(t,mood,variant),f'translate({x} {y}) scale({width/100}) translate(-50 -50)')
+    pointer_art = symbol(role,t,variant)
     front = role in ('Crosshair','SizeAll')
     pieces = head+pointer_art if front else pointer_art+head
-    return svg(pieces+tool_badge(role,t),preview=preview)
+    return svg(pieces+tool_badge(role,t),preview=preview,variant=variant)
 
 
-def render(role,t,px=128,ss=3):
-    return draw(source(role,t),px,ss)
-
-
+def render(role,t,px=128,ss=3,variant=MINT_THEME):
+    return draw(source(role,t,variant=variant),px,ss)

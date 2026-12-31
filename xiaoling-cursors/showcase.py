@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from cursors import LAYOUT, render
 from art import draw, group, svg, portrait
 from gallery import NAMES
+from variants import MINT
 
 
 def label(im,x,y,text,px,ink='#152542',bold=False,anchor='lm'):
@@ -49,7 +50,7 @@ def night(width,height):
     return im
 
 
-def samples(folder,sequence):
+def samples(folder,sequence,variant):
     preview = ['Arrow','Hand','Wait','No','Copy']
     offsets = [0,11,25,24,50]
     strips = [sequence(role) for role in preview]
@@ -67,7 +68,7 @@ def samples(folder,sequence):
         shot=closeup.copy()
         for j,key in enumerate(preview[:4]):
             phase=((round(i*120/50)+offsets[j])%120)/120
-            shot.alpha_composite(render(key,phase,186,2),(19+224*j,20))
+            shot.alpha_composite(render(key,phase,186,2,variant),(19+224*j,20))
         samples.append(shot.convert('RGB'))
     palette=Image.new('RGB',(896,226*5))
     for i in range(5):
@@ -81,15 +82,15 @@ def samples(folder,sequence):
                  lossless=True,method=2,duration=[17,16,17]*40,loop=0)
 
 
-def poster(folder):
+def poster(folder,variant):
     w=1440
     im=Image.new('RGBA',(w,1730),'#f7f9f8')
     bg=night(w,316)
     im.paste(bg)
-    label(im,80,82,'原 点 · 零    /    收 工 以 后    /    夕 阳 回 眸',25,'#8be5cc',True)
+    label(im,80,82,'原 点 · 零    /    收 工 以 后    /    ' + ' '.join(variant.title),25,'#8be5cc',True)
     label(im,74,159,'小零 · 月光信号',76,'#fffaf0',True)
     label(im,80,250,'Windows  17 款     /     macOS  21 款       ·       60 帧/秒',28,'#dddff4')
-    im.alpha_composite(draw(svg(group(portrait(.58,'link'),'translate(5 6)'),110),304,2),(1030,6))
+    im.alpha_composite(draw(svg(group(portrait(.58,'link',variant),'translate(5 6)'),110,variant=variant),304,2),(1030,6))
     pen=ImageDraw.Draw(im)
     for x,y,r in [(967,139,19),(995,107,11),(1331,177,16),(1346,207,7)]:
         pen.polygon([(x-r,y),(x-r*.25,y-r*.23),(x,y-1.25*r),(x+r*.25,y-r*.23),
@@ -100,14 +101,12 @@ def poster(folder):
         cx=180+col*270
         y=358+row*269
         if row and not col: pen.line((74,y-22,w-74,y-22),'#d7e2e3',2)
-        im.alpha_composite(render(role,offsets[i],176,3),(cx-88,y))
+        im.alpha_composite(render(role,offsets[i],176,3,variant),(cx-88,y))
         label(im,cx,y+213,NAMES[role],28,'#2b3a54',True,'mm')
     im.convert('RGB').save(folder/'全套图鉴.png')
 
 
-def build(folder,sequence):
-    poster(folder)
-    samples(folder,sequence)
+def build(folder,sequence,variant=MINT):
+    poster(folder,variant)
+    samples(folder,sequence,variant)
     print("Previews ready.",flush=True)
-
-

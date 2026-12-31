@@ -7,6 +7,7 @@ from struct import pack, unpack_from
 import sys
 
 from PIL import Image
+from variants import MINT
 
 
 ROOT = Path(__file__).resolve().parent
@@ -27,7 +28,11 @@ def _check(ok, where):
 
 def _hotspot(xy, size):
     _check(len(xy) == 2 and all(0 <= x < 128 for x in xy), xy)
-    return tuple(min(size-1, int(x*size/128 + .5)) for x in xy)
+    # Win32 可从 64 或 96 像素表示二次缩放。对四款落在取整分界的指针，
+    # 在 128 格设计图上将热点对齐到附近实心像素，使四档直读和系统缩放一致。
+    aligned = {(29, 60): (28, 60), (7, 82): (7, 80),
+               (72, 50): (72, 51), (56, 50): (56, 51)}
+    return tuple(min(size-1, int(x*size/128 + .5)) for x in aligned.get(tuple(xy), xy))
 
 
 def _chunk(tag, body):
@@ -59,7 +64,7 @@ def _ani(images, xy):
     return _chunk(b"RIFF", b"ACON" + _chunk(b"anih", header) + _chunk(b"LIST", body))
 
 
-def build(frames, hotspots, output):
+def build(frames, hotspots, output, variant=MINT):
     output = Path(output)
     folder = output / "Cursors"
     folder.mkdir(parents=True, exist_ok=True)
@@ -72,9 +77,14 @@ def build(frames, hotspots, output):
     for src in (ROOT / "windows").glob("*"):
         if src.suffix in {".ps1", ".cmd"}:
             encoding = "utf-8-sig" if src.suffix == ".ps1" else "ascii"
-            (output / src.name).write_text(src.read_text(encoding=encoding),
-                                           encoding=encoding, newline="\r\n")
+            content = src.read_text(encoding=encoding)
+            if src.suffix == ".ps1":
+                # 不同方案使用独立的当前用户目录，避免误读旧方案的注册表备份。
+                content = content.replace("'小零 · 月光信号'", repr(variant.theme))
+                content = content.replace(r"ZeroCursors\Xiaoling-Moonbeam", "ZeroCursors\\" + variant.package)
+            (output / src.name).write_text(content, encoding=encoding, newline="\r\n")
     doc = (ROOT / "Windows.md").read_text(encoding="utf-8")
+    doc = doc.replace(MINT.theme, variant.theme).replace(MINT.package, variant.package)
     (output / "Windows.md").write_text(doc.replace("60 帧/秒", f"{len(frames['Arrow'])//2} 帧/秒"),
                                         encoding="utf-8")
     verify(output, hotspots)
@@ -142,7 +152,7 @@ def _native(path, points, steps):
                     bitmap = (D * 8)()
                     _check(gdi.GetObjectW(P(info.color), c.sizeof(bitmap), bitmap), where)
                     _check(bitmap[1] == bitmap[2] == size, (where, "size"))
-                    _check(not info.icon and (info.x, info.y) == point, (where, "hotspot"))
+                    _check(not info.icon and (info.x, info.y) == point, (where, "hotspot", point, (info.x, info.y)))
                 finally:
                     gdi.DeleteObject(P(info.mask))
                     gdi.DeleteObject(P(info.color))
@@ -177,4 +187,5 @@ def verify(output, hotspots=None):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    from cursors import HOT
+    verify(Path(sys.argv[1]), HOT)

@@ -9,6 +9,7 @@ from xml.etree import ElementTree as ET
 
 from PIL import Image, features
 import art
+from variants import MINT
 from cursors import source
 
 
@@ -80,16 +81,16 @@ def _compress(root):
     return b64encode(gzip.compress(xml, compresslevel=6, mtime=0)).decode("ascii")
 
 
-def _textures():
+def _textures(variant=MINT):
     """大图全页只存一份，帧内只保留指向贴图的引用。"""
-    defs = ET.fromstring(f'<defs xmlns="{SVG_NS}" xmlns:xlink="{XLINK_NS}">{art.textures()}</defs>')
+    defs = ET.fromstring(f'<defs xmlns="{SVG_NS}" xmlns:xlink="{XLINK_NS}">{art.textures(variant=variant)}</defs>')
     shared = _scope(defs, "shared-", {}, "shared textures")
     return _compress(defs), shared
 
 
-def _frame(name, i, count, shared):
+def _frame(name, i, count, shared, variant):
     """外层临时节点提供命名空间，使独立帧也能直接使用 xlink:href。"""
-    xml = source(name, i/count, preview=True)
+    xml = source(name, i/count, preview=True, variant=variant)
     root = ET.fromstring(f'<g xmlns="{SVG_NS}" xmlns:xlink="{XLINK_NS}">{xml}</g>')[0]
     _scope(root, f"f{i}-", shared, f"{name} frame {i}")
     # 每格独立裁切，防止滤镜、发丝或外描边越过相邻帧的边界。
@@ -97,21 +98,21 @@ def _frame(name, i, count, shared):
     return root
 
 
-def _animation(name, count, shared):
+def _animation(name, count, shared, variant):
     """每款指针单独压缩，浏览器解码时再与公共图层合成一张完整图集。"""
     atlas = ET.Element(f"{{{SVG_NS}}}g")
     for i in range(count):
-        atlas.append(_frame(name, i, count, shared))
+        atlas.append(_frame(name, i, count, shared, variant))
     return _compress(atlas)
 
 
-def build(frames, hotspots, output):
+def build(frames, hotspots, output, variant=MINT):
     from mac import ROLES as mac_roles
     from win import ROLES as win_roles
 
     names = list(frames)
     count, size = 120, 128
-    textures, shared = _textures()
+    textures, shared = _textures(variant)
     index, sheets, thumbs = [], [], []
     for name in names:
         images = frames[name]
@@ -119,19 +120,20 @@ def build(frames, hotspots, output):
             raise ValueError(f"Inconsistent cursor sequence: {name}")
         systems = [s for s, roles in (("Windows", win_roles), ("macOS", mac_roles)) if name in roles]
         index.append((NAMES[name], *hotspots[name], " · ".join(systems)))
-        sheets.append(_animation(name, count, shared))
+        sheets.append(_animation(name, count, shared, variant))
         thumbs.append(images[0])
     data = dict(index=index, sheets=sheets, textures=textures, thumbs=_sheet(thumbs, 5), size=size, count=count)
     path = Path(output)
     path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(PAGE.replace("/*DATA*/", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
+    page = PAGE.replace("{{theme}}", variant.theme).replace("{{title}}", variant.title)
+    path.write_text(page.replace("/*DATA*/", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
 
 
 PAGE = r"""<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小零 · 月光信号 ｜ 夕阳回眸动态指针</title>
+<title>{{theme}}动态指针</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#19243f;--muted:#637084;--edge:#e0e6e8;--mint:#70dfc3;--sea:#176955}
@@ -242,7 +244,7 @@ h1{font-size:18px}h2{font-size:17px}.row,.legend{gap:6px}.num{font-size:12px}.to
     </svg>
     <h1>小零 · 月光信号</h1>
   </div>
-  <span class="row stamp">夕阳回眸 · 60 帧/秒</span>
+  <span class="row stamp">{{title}} · 60 帧/秒</span>
  </header>
  <div class="workbench">
   <section class="studio" aria-label="动画预览">
@@ -476,4 +478,3 @@ play(true);
 </body>
 </html>
 """
-

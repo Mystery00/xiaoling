@@ -1,7 +1,7 @@
 """《月光信号》逐层绘制小零和功能符号。指针画布为 128 格，肖像归一到 100 格。"""
 from math import sin, cos, pi, tau
 from io import BytesIO
-from pathlib import Path
+from variants import MINT as MINT_THEME, SUNSET
 from base64 import b64encode
 from functools import lru_cache
 import resvg_py
@@ -61,12 +61,12 @@ def pulse(t, center, width, hold=.16):
     return .5 + .5*cos(pi*max(0,min(1,(u-hold)/(1-hold))))
 
 
-# 用美术原图驱动动画。四张纹理共用同一坐标系，始终保留原图的五官比例。
-ASSET_DIR = Path(__file__).resolve().parent/'assets'
-IMAGES = ('gaze','closed','wink','pout')
+# 托腮单独成图，不能与浅笑组交叉叠眼。
+EXPRESSIONS = ('gaze','closed','wink','pout')
+IMAGES = {SUNSET: EXPRESSIONS, MINT_THEME: EXPRESSIONS + ('wait',)}
 XMLNS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"'
 # 图层范围使用原始素材坐标。耳机、轮廓、发丝和眼睛以外的皮肤一直由底图提供。
-ZONES = {
+SUNSET_ZONES = {
     'eyes':'M313 635 L720 451 L774 531 L700 629 L465 749 L363 753Z',
     'right':'M522 550 L720 451 L771 522 L717 604 L598 656 L555 638Z',
     'smile':'M524 764 L677 705 L723 758 L573 854 L521 823Z',
@@ -74,14 +74,33 @@ ZONES = {
 }
 
 
+# 沿刘海和眼睑的斜率分开左右眼。眉、眼的分界绕过两处交叉的外接矩形。
+LEFT = 'M355 710 L390 710 L420 692 L460 680 L511 700 L554 716 L541 772 L455 802 L355 800Z'
+RIGHT = ('M550 631 L580 608 L600 603 L650 585 L666 582 L672 581 L679 581 L680 580 L686 580 L696 579 L721 579 L776 586 '
+         'L777 654 L739 669 L662 683 L589 723 L550 704Z')
+MINT_ZONES = {
+    'eyes': LEFT + RIGHT,
+    # 单眼眨眼时两颊同步变红，右颊与上方睫毛放在同一裁剪区，避免叠加接缝。
+    'right': ('M550 631 L580 608 L600 603 L650 585 L666 582 L672 581 L679 581 L680 580 L686 580 L696 579 L721 579 L776 586 '
+              'L773 746 L663 760 L638 704 L578 720 L550 704Z '
+              'M452 787 L518 772 L527 824 L465 844Z'),
+    'brow': ('M366 663 L433 623 L460 652 L460 680 L420 692 L390 710 L355 710Z '
+             'M503 582 L591 520 L700 530 L721 579 L696 579 L686 580 L680 580 L679 581 L672 581 L666 582 L650 585 L600 603 L580 608 L550 631 L506 639Z'),
+    'smile': 'M531 795 L652 764 L696 777 L688 865 L563 877 L529 843Z',
+}
+ZONES = {SUNSET: SUNSET_ZONES, MINT_THEME: MINT_ZONES}
+ANCHORS = {SUNSET: ((733,325), (896,689)), MINT_THEME: ((783.5,439.5), (887.5,774.0))}
+WAIT_ANCHORS = ((781.0,445.5), (883.0,774.0))
+
+
 def uri(data):
     return 'data:image/png;base64,' + b64encode(data).decode('ascii')
 
 
 @lru_cache(maxsize=16)
-def sheet(name,res):
+def sheet(name,res,variant=MINT_THEME):
     # 根据输出分辨率缓存合适等级的纹理，避免每帧重复解码全尺寸图片。
-    original = (ASSET_DIR/(name+'.png')).read_bytes()
+    original = (variant.assets/(name+'.png')).read_bytes()
     if res < 1254:
         doc = f'<svg {XMLNS} width="1254" height="1254"><image width="1254" height="1254" xlink:href="{uri(original)}"/></svg>'
         original = resvg_py.svg_to_bytes(svg_string=doc,width=res,height=res,skip_system_fonts=True)
@@ -89,9 +108,11 @@ def sheet(name,res):
 
 
 @lru_cache(maxsize=32)
-def textures(names=IMAGES,res=512):
-    masks = ''.join(f'<clipPath id="xl-{key}">{path(zone,"white")}</clipPath>' for key,zone in ZONES.items())
-    return masks+''.join(sheet(key,res) for key in names)
+def textures(names=None,res=512,variant=MINT_THEME):
+    if names is None:
+        names = IMAGES[variant]
+    masks = ''.join(f'<clipPath id="xl-{key}">{path(zone,"white")}</clipPath>' for key,zone in ZONES[variant].items())
+    return masks+''.join(sheet(key,res,variant) for key in names)
 
 
 def layer(name,weight=1,zone=None):
@@ -103,7 +124,7 @@ def layer(name,weight=1,zone=None):
     return use
 
 
-def portrait(t,mood):
+def portrait(t,mood,variant=MINT_THEME):
     # 头部只作整体刚性运动，眨眼与唇形各用画好的表情关键帧。
     w = tau*t
     smile = mood in ('link','happy','joy','star','person','copy','raise','peek','drag')
@@ -135,34 +156,42 @@ def portrait(t,mood):
         blink = pulse(t,.54,.096,.23)
     if mood=='wait':
         blink = pulse(t,.71,.128,.60)
-    body=layer('gaze')
+    waiting = variant == MINT_THEME and mood == 'wait'
+    if waiting:
+        angle = 1.8*sin(w-.8) + 1.35*tilt
+        vx, vy = .45*sin(w), 1.45*cos(w)
+    body = layer('wait' if waiting else 'gaze')
     if unhappy:
         body+=layer('pout',.87+.13*tilt,'brow')+layer('pout',.95+.05*tilt,'smile')
     if smile:
         body+=layer('wink',.25+.75*pulse(t,.57,.29,.34),'smile')
     if shy:
         body+=layer('wink',wink,'right')
-    else:
+    elif not waiting:
         body+=layer('closed',blink,'eyes')
     # 薄荷发夹与月牙耳坠的亮点沿着饰品移动。眼睛、鼻梁和嘴唇不叠加手绘线条。
+    (cx,cy),(mx,my) = WAIT_ANCHORS if waiting else ANCHORS[variant]
     shimmer = pulse(t,.31,.21,.01)
     if shimmer > .001:
-        u = sin(w-1.95)
-        body += group(star(733+20*u,325+28*u,11+23*shimmer,'#fffde2',angle=32*sin(w)),
+        u = sin(w-1.95) if variant == SUNSET else 0
+        body += group(star(cx+20*u,cy+28*u,11+23*shimmer,'#fffde2',angle=32*sin(w)),
                       extra=f'opacity="{.89*shimmer}"')
     glow = pulse(t,.78,.205,.01)
     if glow > .001:
-        body += group(star(896,689,11+24*glow,'#fffce3',angle=25*cos(w)),
+        body += group(star(mx,my,11+24*glow,'#fffce3',angle=25*cos(w)),
                       extra=f'opacity="{glow*.91}"')
     return group(body,f'translate({50+vx} {50+vy}) rotate({angle}) scale(.0774) translate(-627 -627)')
 
 
-def svg(body,size=128,preview=False,res=320):
+def svg(body,size=128,preview=False,res=320,variant=MINT_THEME):
+    # 仅对矢量轮廓换墨色，在插入 PNG 数据之前完成。
+    if variant == MINT_THEME:
+        body = body.replace(INK, '#412c3c')
     shared = ''
     if not preview:
-        used = tuple(key for key in IMAGES if f'href="#xl-{key}"' in body)
+        used = tuple(key for key in IMAGES[variant] if f'href="#xl-{key}"' in body)
         if used:
-            shared = textures(used,res)
+            shared = textures(used,res,variant)
     return f'<svg {XMLNS} viewBox="0 0 {size} {size}" stroke-linejoin="round" stroke-linecap="round"><defs>{DEFS}{shared}</defs>{body}</svg>'
 
 
@@ -171,6 +200,3 @@ def draw(source, pixels=128, ss=3):
     data = resvg_py.svg_to_bytes(svg_string=source,skip_system_fonts=True,width=pixels*ss,height=pixels*ss)
     im = Image.open(BytesIO(data)).convert('RGBA')
     return im.resize((pixels,pixels),Image.Resampling.LANCZOS) if ss>1 else im
-
-
-
